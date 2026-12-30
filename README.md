@@ -593,7 +593,7 @@ Everything is stored as PHP files:
 ```text
 migrations/
 seeders/
-flashmig.php
+flashmig_conf.php
 ```
 
 ---
