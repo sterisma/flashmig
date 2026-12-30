@@ -1,0 +1,223 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Sterisma\Flashmig\Application\Flashmig;
+use Sterisma\Flashmig\Console\CommandDescriptor;
+use Sterisma\Flashmig\Console\CommandRegistry;
+use Sterisma\Flashmig\Console\CommandRunner;
+use Sterisma\Flashmig\Console\Commands\DownCommand;
+use Sterisma\Flashmig\Console\Commands\FreshCommand;
+use Sterisma\Flashmig\Console\Commands\InitCommand;
+use Sterisma\Flashmig\Console\Commands\MakeCommand;
+use Sterisma\Flashmig\Console\Commands\MakeSeederCommand;
+use Sterisma\Flashmig\Console\Commands\MigrateCommand;
+use Sterisma\Flashmig\Console\Commands\RollbackCommand;
+use Sterisma\Flashmig\Console\Commands\SeedCommand;
+use Sterisma\Flashmig\Console\Commands\StatusCommand;
+use Sterisma\Flashmig\Console\Commands\UpCommand;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+$app = null;
+
+$flashmig = static function () use (&$app): Flashmig {
+    return $app ??= new Flashmig(
+        getcwd()
+    );
+};
+
+$registry = new CommandRegistry();
+
+/*
+|--------------------------------------------------------------------------
+| Init Command
+|--------------------------------------------------------------------------
+*/
+
+$registry->register(
+    new CommandDescriptor(
+        name: 'init',
+        description: 'Initialize Flashmig.',
+        requiresConfiguration: false,
+        factory: static function (): InitCommand {
+            return new InitCommand();
+        }
+    )
+);
+
+/*
+|--------------------------------------------------------------------------
+| Make Command
+|--------------------------------------------------------------------------
+*/
+
+$registry->register(
+    new CommandDescriptor(
+        name: 'make',
+        description: 'Create a migration file.',
+        requiresConfiguration: true,
+        factory: static fn() => new MakeCommand(
+            $flashmig()->migrationPath()
+        )
+    )
+);
+
+/*
+|--------------------------------------------------------------------------
+| Migrate Command
+|--------------------------------------------------------------------------
+*/
+
+$registry->register(
+    new CommandDescriptor(
+        name: 'migrate',
+        description: 'Run pending migrations.',
+        requiresConfiguration: true,
+        factory: static fn() => new MigrateCommand(
+            $flashmig()->manager()
+        )
+    )
+);
+
+/*
+|--------------------------------------------------------------------------
+| Rollback Command
+|--------------------------------------------------------------------------
+*/
+
+$registry->register(
+    new CommandDescriptor(
+        name: 'rollback',
+        description: 'Rollback latest migration batch.',
+        requiresConfiguration: true,
+        factory: static fn() => new RollbackCommand(
+            $flashmig()->manager()
+        )
+    )
+);
+
+/*
+|--------------------------------------------------------------------------
+| Status Command
+|--------------------------------------------------------------------------
+*/
+
+$registry->register(
+    new CommandDescriptor(
+        name: 'status',
+        description: 'Show migration status.',
+        requiresConfiguration: true,
+        factory: static fn() => new StatusCommand(
+            $flashmig()->manager()
+        )
+    )
+);
+
+/*
+|--------------------------------------------------------------------------
+| Fresh Command
+|--------------------------------------------------------------------------
+*/
+
+$registry->register(
+    new CommandDescriptor(
+        name: 'fresh',
+        description: 'Rollback all migrations and re-migrate.',
+        requiresConfiguration: true,
+        factory: static fn() => new FreshCommand(
+            $flashmig()->manager()
+        )
+    )
+);
+
+/*
+|--------------------------------------------------------------------------
+| Up Command
+|--------------------------------------------------------------------------
+*/
+
+$registry->register(
+    new CommandDescriptor(
+        name: 'up',
+        description: 'Run a specific migration.',
+        requiresConfiguration: true,
+        factory: static fn() => new UpCommand(
+            $flashmig()->manager()
+        )
+    )
+);
+
+/*
+|--------------------------------------------------------------------------
+| Down Command
+|--------------------------------------------------------------------------
+*/
+
+$registry->register(
+    new CommandDescriptor(
+        name: 'down',
+        description: 'Rollback a specific migration.',
+        requiresConfiguration: true,
+        factory: static fn() => new DownCommand(
+            $flashmig()->manager()
+        )
+    )
+);
+
+/*
+|--------------------------------------------------------------------------
+| Make Seeder Command
+|--------------------------------------------------------------------------
+*/
+
+$registry->register(
+    new CommandDescriptor(
+        name: 'make:seeder',
+        description: 'Create a seeder file.',
+        requiresConfiguration: true,
+        factory: static fn() => new MakeSeederCommand(
+            $flashmig()->config()['seeder_path']
+        )
+    )
+);
+
+/*
+|--------------------------------------------------------------------------
+| Run All Seeders Command
+|--------------------------------------------------------------------------
+*/
+
+$registry->register(
+    new CommandDescriptor(
+        name: 'seed',
+        description: 'Run all seeders.',
+        requiresConfiguration: true,
+        factory: static fn() => new SeedCommand(
+            $flashmig()->seederManager()
+        )
+    )
+);
+
+
+$runner = new CommandRunner(
+    $registry
+);
+
+try {
+
+    exit($runner->run($argv));
+} catch (Throwable $exception) {
+
+    fwrite(
+        STDERR,
+        sprintf(
+            "[ERROR] %s%s",
+            $exception->getMessage(),
+            PHP_EOL
+        )
+    );
+
+    exit(1);
+}
