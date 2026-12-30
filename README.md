@@ -125,13 +125,13 @@ composer require sterisma/flashmig
 Initialize Flashmig in your project:
 
 ```bash
-vendor/bin/flashmig init
+php ./vendor/bin/flashmig init
 ```
 
 This command creates:
 
 ```text
-flashmig.php
+flashmig_conf.php
 migrations/
 seeders/
 ```
@@ -139,9 +139,10 @@ seeders/
 Project structure:
 
 ```text
-myapp/
+my-app/
 │
-├── flashmig.php
+├── flashmig_conf.php
+├── src/
 ├── migrations/
 ├── seeders/
 └── vendor/
@@ -151,7 +152,7 @@ myapp/
 
 # Configuration
 
-## flashmig.php
+## flashmig_conf.php
 
 Example PostgreSQL configuration:
 
@@ -190,7 +191,7 @@ return [
 ## Create Migration
 
 ```bash
-vendor/bin/flashmig make create_users_table
+php ./vendor/bin/flashmig make create_users_table
 ```
 
 Generated file:
@@ -205,7 +206,7 @@ migrations/
 ## Run Pending Migrations
 
 ```bash
-vendor/bin/flashmig migrate
+php ./vendor/bin/flashmig migrate
 ```
 
 Example output:
@@ -224,7 +225,7 @@ Done.
 ## Rollback Latest Batch
 
 ```bash
-vendor/bin/flashmig rollback
+php ./vendor/bin/flashmig rollback
 ```
 
 Example output:
@@ -243,7 +244,7 @@ Done.
 ## Show Migration Status
 
 ```bash
-vendor/bin/flashmig status
+php ./vendor/bin/flashmig status
 ```
 
 Example output:
@@ -270,7 +271,7 @@ Legend:
 Rollback all migration batches and run migrations again.
 
 ```bash
-vendor/bin/flashmig fresh
+php ./vendor/bin/flashmig fresh
 ```
 
 ---
@@ -278,7 +279,7 @@ vendor/bin/flashmig fresh
 ## Execute Specific Migration
 
 ```bash
-vendor/bin/flashmig up 20261207_0003_create_posts_table
+php ./vendor/bin/flashmig up 20261207_0003_create_posts_table
 ```
 
 ---
@@ -286,7 +287,7 @@ vendor/bin/flashmig up 20261207_0003_create_posts_table
 ## Rollback Specific Migration
 
 ```bash
-vendor/bin/flashmig down 20261207_0003_create_posts_table
+php ./vendor/bin/flashmig down 20261207_0003_create_posts_table
 ```
 
 ---
@@ -364,7 +365,7 @@ Example:
 ## First Migration Run
 
 ```bash
-vendor/bin/flashmig migrate
+php ./vendor/bin/flashmig migrate
 ```
 
 Executed:
@@ -385,7 +386,7 @@ Batch 1
 ## Second Migration Run
 
 ```bash
-vendor/bin/flashmig migrate
+php ./vendor/bin/flashmig migrate
 ```
 
 Executed:
@@ -406,7 +407,7 @@ Batch 2
 ## Rollback
 
 ```bash
-vendor/bin/flashmig rollback
+php ./vendor/bin/flashmig rollback
 ```
 
 Result:
@@ -453,7 +454,7 @@ CREATE TABLE migrations (
 ## Create Seeder
 
 ```bash
-vendor/bin/flashmig make:seeder roles_seeder
+php ./vendor/bin/flashmig make:seeder roles_seeder
 ```
 
 Generated:
@@ -468,7 +469,7 @@ seeders/
 ## Run Seeders
 
 ```bash
-vendor/bin/flashmig seed
+php ./vendor/bin/flashmig seed
 ```
 
 Example output:
