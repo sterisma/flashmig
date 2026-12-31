@@ -112,7 +112,7 @@ class MakeCommand implements Command
 
         declare(strict_types=1);
 
-        use Sterisma\Flashmig\Migration;
+        use Sterisma\Flashmig\Migration\Migration;
 
         return new class extends Migration
         {
