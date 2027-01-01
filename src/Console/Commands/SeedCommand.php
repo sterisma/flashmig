@@ -17,12 +17,11 @@ class SeedCommand implements Command
         array $arguments
     ): int {
 
-        $seeders = $this->manager
-            ->seed();
+        $seeders = $this->manager->seed();
 
         if (empty($seeders)) {
 
-            echo "No seeders found.\n";
+            echo "No pending seeders found.\n";
 
             return 0;
         }

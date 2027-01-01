@@ -15,6 +15,7 @@ use Sterisma\Flashmig\Console\Commands\MakeSeederCommand;
 use Sterisma\Flashmig\Console\Commands\MigrateCommand;
 use Sterisma\Flashmig\Console\Commands\RollbackCommand;
 use Sterisma\Flashmig\Console\Commands\SeedCommand;
+use Sterisma\Flashmig\Console\Commands\SeedSpecificCommand;
 use Sterisma\Flashmig\Console\Commands\StatusCommand;
 use Sterisma\Flashmig\Console\Commands\UpCommand;
 
@@ -192,9 +193,26 @@ $registry->register(
 $registry->register(
     new CommandDescriptor(
         name: 'seed',
-        description: 'Run all seeders.',
+        description: 'Run pending seeders.',
         requiresConfiguration: true,
         factory: static fn() => new SeedCommand(
+            $flashmig()->seederManager()
+        )
+    )
+);
+
+/*
+|--------------------------------------------------------------------------
+| Run specific Seeder Command
+|--------------------------------------------------------------------------
+*/
+
+$registry->register(
+    new CommandDescriptor(
+        name: 'seed:version',
+        description: 'Run specific seeder by its version.',
+        requiresConfiguration: true,
+        factory: static fn() => new SeedSpecificCommand(
             $flashmig()->seederManager()
         )
     )

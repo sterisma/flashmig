@@ -14,6 +14,7 @@ use Sterisma\Flashmig\Migration\MigrationRepository;
 use Sterisma\Flashmig\Migration\MigrationRunner;
 use Sterisma\Flashmig\Seeder\SeederLoader;
 use Sterisma\Flashmig\Seeder\SeederManager;
+use Sterisma\Flashmig\Seeder\SeederRepository;
 use Sterisma\Flashmig\Seeder\SeederRunner;
 use Sterisma\Flashmig\Validator\ConfigurationValidator;
 
@@ -155,12 +156,20 @@ final class Flashmig
             ??= new SeederRunner($this->pdo());
     }
 
+    public function seederRepository(): SeederRepository {
+        return $this->services['seeder_repository'] 
+            ??= new SeederRepository(
+                $this->pdo()
+            );
+    }
+
     public function seederManager(): SeederManager
     {
         return $this->services['seeder_manager']
             ??= new SeederManager(
                 loader: $this->seederLoader(),
                 runner: $this->seederRunner(),
+                repository: $this->seederRepository(),
                 directory: $this->config['seeder_path']
             );
     }
